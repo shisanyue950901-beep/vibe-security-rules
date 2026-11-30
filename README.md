@@ -1,95 +1,60 @@
-# Vibe Security Rules — for Next.js + Supabase + Stripe
+# Vibe Security Rules — Next.js + Supabase + Stripe
 
-A small, opinionated set of security rules for AI coding assistants, written
-for apps built with tools like Cursor, Windsurf, Claude Code, Bolt, or
-Lovable on the stack most of those apps share: **Next.js + Supabase + Stripe**.
+Twelve security rules that stop your AI coding agent from shipping the
+classic AI-built-app holes: wide-open Supabase RLS policies, service-role
+keys in the browser, public storage buckets, uncapped AI API endpoints,
+unverified webhooks, sessions trusted without server-side revalidation,
+views and functions that silently bypass RLS, uploads accepted on
+filename alone, and an unverified dependency tree.
 
-AI assistants write working code fast. They also, left to themselves, write
-policies like `USING (true)`, put the service-role key in the browser, and
-leave AI endpoints wide open — because nobody told them not to. This pack
-tells them not to, in instructions they actually follow.
+## What's inside
 
-Free. Copy it in, and your assistant holds itself to the rules below on every
-file it writes from then on.
+| File | What it is |
+|---|---|
+| `SKILL.md` | The twelve rules, each with a BAD/GOOD code example, a final self-review checklist, and guidance for reviewing an existing project. |
+| `references/cursor-rules.mdc` | The same rules as a drop-in Cursor / Windsurf rules file. |
+| `references/claude-code-rules.md` | The same rules as a drop-in `CLAUDE.md` template for Claude Code. |
+| `references/self-check.md` | A 15-minute pre-launch self-check: twelve quick tests you run on **your own app** before you ship. |
+| `EVALS.md` | The verification test suite — worked examples that check whether an agent actually follows the rules. |
+| `RUNBOOK.md` | How to run the verification suite and read its results. |
+| `CHANGELOG.md` | What changed in each version. |
 
-## What it covers
+## How to use it — pick one
 
-1. **Row Level Security** — RLS on every table, policies scoped to the owner
-   or tenant, never `USING (true)` as a catch-all.
-2. **Server secrets stay server-side** — no `service_role` (or any secret key)
-   in client code or `NEXT_PUBLIC_` variables.
-3. **Private storage by default** — buckets are not public unless there's a
-   stated reason.
-4. **Paid-API routes are capped** — auth, rate limits, input caps, and a usage
-   ceiling on anything that calls a metered API, so a script can't run up
-   your bill.
-5. **Webhooks verify signatures** — Stripe (and every other provider) events
-   are only trusted after the signature checks out.
-6. **Every route checks who's calling** — identity, role, and price come from
-   the server, never from fields the client sent.
-7. **Secrets stay out of git** — `.env` ignored, `.env.example` holds
-   placeholders only, committed keys get rotated.
-8. **Errors don't leak** — generic messages to clients, no stack traces, no
-   tokens in logs.
+**As an agent skill (Agensi / Claude-style skills):** install the pack as
+provided; the agent loads `SKILL.md` automatically when you build, edit,
+or review a Next.js + Supabase app, add auth, payments, uploads, or AI
+endpoints, or ask for a security review.
 
-Each rule comes with a bad/good code example, so both you and the assistant
-can see exactly what changes.
+**With Cursor or Windsurf:** copy `references/cursor-rules.mdc` into your
+project's `.cursor/rules/` directory (create it if needed). The rules
+stay always-on for the project.
 
-## Install
+**With Claude Code:** copy `references/claude-code-rules.md` into your
+project root as `CLAUDE.md`, or merge its rules section into your
+existing `CLAUDE.md`. Claude Code reads it automatically.
 
-**Cursor** — copy `cursor-rules.mdc` into your project's `.cursor/rules/`
-folder as `security.mdc`:
+**Just want to check an app you already built?** Open
+`references/self-check.md` and run its twelve tests against your own app.
+You need your app's URL, your Supabase project's public `anon` key (public
+by design), dashboard access, and two disposable test accounts. If a test
+comes back "bad", fix that item before you take payments.
 
-```text
-your-project/
-  .cursor/
-    rules/
-      security.mdc   ← the cursor-rules.mdc file from this repo
-```
+## Notes and limits — read this part
 
-**Windsurf** — copy the same file into `.windsurf/rules/security.md`, or paste
-its contents (below the frontmatter) into your project's rules.
+- **Your own apps only.** The self-check is written for apps you own or
+  are authorized to test. Do not run its tests against third-party apps.
+- **Rules guard new code; they cannot audit the past.** Prompt rules shape
+  what your agent writes next. They cannot verify policies you configured
+  in the Supabase dashboard, and they cannot find a key that was committed
+  to git history weeks ago. The self-check covers part of that gap; a
+  project about to take real money still deserves a one-time human review.
+- **Stack-specific.** The examples are Next.js + Supabase + Stripe. The
+  principles generalize, but the code samples assume this stack.
+- **Nothing here phones home.** The pack is plain text files; it makes no
+  network calls and collects nothing.
 
-**Claude Code** — copy `CLAUDE.md` from this repo into your project root, or
-merge its rules section into your existing `CLAUDE.md`.
+## Version
 
-Then start a new assistant session so the rules load. That's it — no build
-step, no dependencies.
-
-## Before you launch: the 10-minute self-check
-
-Rules guard the code your assistant writes *next*. They say nothing about the
-state of the project you already have. Run through
-[`SELF_CHECK.md`](./SELF_CHECK.md) once before you take payments — six quick
-tests you can do yourself, each with what "good" and "bad" look like.
-
-## What this pack can't do
-
-Prompt rules only guard coding habits. They can't check the policies you
-already configured in the Supabase dashboard, and they can't find a key that
-was committed to git history three weeks ago. Before a project starts taking
-real money, it's worth having a person go through it once, end to end.
-
-That's the service behind this repo: the **Go-Live Security & Cost-Cap
-Check** — a fixed-price, human review of your Next.js / Supabase / Firebase
-app, delivered within 24 hours, with findings written in plain English and
-fixes you can paste straight back into your AI builder.
-
-- **Go-Live Security & Cost-Cap Check — $199, 24h:**
-  https://shisanyue950901-beep.github.io/security-checkup/
-- **Read a full sample report first** (a real audit, fictional app):
-  https://shisanyue950901-beep.github.io/security-checkup/sample-report.html
-
-No pressure either way — if the self-check comes back clean, you may not need
-it. If something on the list looks off and you'd rather not guess, that's
-exactly what the check is for.
-
-## License / reuse
-
-Use it, fork it, adapt it to your stack. If you fix a rule or add one for
-another backend (Firebase, Appwrite, a plain Postgres API), contributions are
-welcome.
-
----
-
-Maintained by CapsAGI — security checkups for AI-built apps.
+See `CHANGELOG.md`. Current version: 2.0 (2026-11-30) — twelve rules,
+twelve self-check tests, verification suite included.
