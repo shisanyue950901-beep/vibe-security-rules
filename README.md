@@ -14,6 +14,9 @@ filename alone, and an unverified dependency tree.
 2. **Already shipped?** Run the free offline checker on your own SQL —
    it runs 100% in your browser, nothing is uploaded:
    https://shisanyue950901-beep.github.io/security-checkup/selfcheck.html
+   Prefer a local, scriptable run? The same audit as a CLI (offline,
+   with generated fix SQL and a two-user retest checklist):
+   https://github.com/shisanyue950901-beep/bremta-rls-audit
 3. **Checker found something, or you want the full sweep?** The paid
    companion on Agensi, *Vibe Security Auditor's Kit*, adds the live
    `pg_policies` sweep, F1–F6 fix migrations that don't break guest or
