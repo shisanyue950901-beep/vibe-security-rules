@@ -7,6 +7,20 @@ unverified webhooks, sessions trusted without server-side revalidation,
 views and functions that silently bypass RLS, uploads accepted on
 filename alone, and an unverified dependency tree.
 
+## Where this fits — three steps
+
+1. **Building something new?** These free rules (this repo) keep your
+   agent from writing the holes in the first place.
+2. **Already shipped?** Run the free offline checker on your own SQL —
+   it runs 100% in your browser, nothing is uploaded:
+   https://shisanyue950901-beep.github.io/security-checkup/selfcheck.html
+3. **Checker found something, or you want the full sweep?** The paid
+   companion on Agensi, *Vibe Security Auditor's Kit*, adds the live
+   `pg_policies` sweep, F1–F6 fix migrations that don't break guest or
+   staff flows, a CI gate, and a two-user re-check runbook. Short on
+   time? A human Quick Check (USD 99) is at
+   https://shisanyue950901-beep.github.io/security-checkup/deal-ready/
+
 ## What's inside
 
 | File | What it is |
